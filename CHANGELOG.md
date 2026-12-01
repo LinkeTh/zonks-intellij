@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to zonks Mermaid are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## Unreleased
+
+### Changed
+
+- Previews render 30 ms after an edit instead of 300 ms, so diagrams follow your typing.
+- The Markdown preview uses the full width of the panel, like the IDE's own Markdown preview, instead of an
+  860-pixel column.
+
+### Fixed
+
+- Markdown preview: with several diagrams in one document, editing one of them no longer makes it larger and the
+  others smaller. Every diagram is shown at its own size and scaled down only when the panel is narrower.
+
+## 0.1.0 - 2026-12-01
+
+The first release, built on the [Zonks](https://github.com/LinkeTh/zonks) 0.1.0 engine.
+
+### Added
+
+- A **Zonks** editor tab for `.mmd` and `.mermaid` files: source and a live preview side by side, with wheel zoom,
+  drag to pan and double-click to fit. A render error keeps the last good diagram and underlines the source position.
+- A **Zonks** tab for Markdown documents: the full document with every `mermaid` and `zonks` fence rendered inline as
+  you type, with errors shown at the affected fence. Requires the IDE's Markdown plugin.
+- PNG export of standalone diagrams and of individual Markdown fences, at 2× natural size.
+- Settings under **Settings → Tools → Zonks**: follow the IDE theme or pin a Zonks or Mermaid theme, Classic or
+  Hand-drawn style, diagram background, layout width for Gantt and C4, render timeout, and lifted Mermaid text and
+  edge limits.
+- Fully offline: the WebAssembly engine and its fonts are bundled. Requires an IntelliJ-based IDE 2026.3 or later
+  with JCEF.
