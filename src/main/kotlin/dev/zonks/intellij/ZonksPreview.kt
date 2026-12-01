@@ -39,6 +39,9 @@ import org.cef.handler.CefLoadHandlerAdapter
  * draws HTML labels exactly. A failed render keeps the last diagram, shows the error
  * over it and underlines the failing position in the editor.
  */
+/** Coalesces the events of one edit (paste, auto-indent, multi-caret); renders are fast, so no longer wait. */
+internal const val RENDER_DEBOUNCE_MS = 30
+
 internal class ZonksPreview(
     private val file: VirtualFile,
     private val editor: Editor,
@@ -91,7 +94,7 @@ internal class ZonksPreview(
             scheduleRender(0)
         })
         editor.document.addDocumentListener(object : DocumentListener {
-            override fun documentChanged(event: DocumentEvent) = scheduleRender(DEBOUNCE_MS)
+            override fun documentChanged(event: DocumentEvent) = scheduleRender(RENDER_DEBOUNCE_MS)
         }, this)
         scheduleRender(0)
     }
@@ -189,8 +192,6 @@ internal class ZonksPreview(
     }
 
     private companion object {
-        const val DEBOUNCE_MS = 300
-
         /** The preview page: the SVG with wheel zoom, drag to pan, double-click to fit. */
         val PAGE_URL: String = "data:text/html;base64," + Base64.getEncoder().encodeToString(
             ZonksPreview::class.java.getResource("/preview.html")!!.readBytes()

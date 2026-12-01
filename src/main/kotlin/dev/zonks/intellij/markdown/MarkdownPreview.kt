@@ -22,6 +22,7 @@ import com.intellij.ui.jcef.JBCefJSQuery
 import com.intellij.util.Alarm
 import dev.zonks.intellij.PreviewColors
 import dev.zonks.intellij.PreviewSettingsListener
+import dev.zonks.intellij.RENDER_DEBOUNCE_MS
 import dev.zonks.intellij.RenderOptions
 import dev.zonks.intellij.RenderResult
 import dev.zonks.intellij.ZonksRenderer
@@ -63,7 +64,7 @@ internal class MarkdownPreview(private val project: Project, private val file: V
             }
         }
         document.addDocumentListener(object : DocumentListener {
-            override fun documentChanged(event: DocumentEvent) = schedule(300)
+            override fun documentChanged(event: DocumentEvent) = schedule(RENDER_DEBOUNCE_MS)
         }, this)
         app.messageBus.connect(this).subscribe(PreviewSettingsListener.TOPIC, PreviewSettingsListener { schedule(0) })
     }

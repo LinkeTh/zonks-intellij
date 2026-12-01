@@ -2,7 +2,7 @@
 
 zonks Mermaid previews Mermaid diagrams offline in Markdown documents and standalone diagram files. It runs in RustRover and other IntelliJ-based IDEs with JCEF (2026.3+, build 263). The plugin bundles the Zonks WebAssembly engine and its fonts. Installing the plugin requires only the IDE.
 
-Open a `.mmd` or `.mermaid` file and select the **Zonks** editor tab for source and preview side by side. The preview updates 300 ms after an edit. Use the wheel to zoom, drag to pan and double-click to fit. A render error keeps the last good diagram visible and underlines the source position when Zonks supplies one.
+Open a `.mmd` or `.mermaid` file and select the **Zonks** editor tab for source and preview side by side. The preview updates as you type. Use the wheel to zoom, drag to pan and double-click to fit. A render error keeps the last good diagram visible and underlines the source position when Zonks supplies one.
 
 Open a Markdown file and select the **Zonks** editor tab at the bottom. The split view shows the source beside the full document, with each `mermaid` and `zonks` fence rendered inline as you type. Diagram errors appear at the affected fence. The IDE’s ordinary Markdown editor is available in the adjacent tab. Markdown support requires the IDE’s Markdown plugin.
 
