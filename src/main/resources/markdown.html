@@ -30,7 +30,6 @@
     if (result.url) {
       node.alt = 'Mermaid diagram';
       if (result.width) { node.width = result.width; node.height = result.height }
-      node.onload = () => { result.width = node.naturalWidth; result.height = node.naturalHeight };
       node.src = result.url;
     }
     else node.textContent = result.error;
@@ -54,8 +53,14 @@
     }
     window.scrollTo(0, y);
   }
+  // The root's width="100%" gives an <img> no intrinsic size, so fresh and repainted images would size differently;
+  // the viewBox is the diagram's own size (Mermaid's max-width), and CSS max-width scales wider ones down.
+  function viewBoxSize(svg) {
+    const box = /^\s*<svg\b[^>]*?\sviewBox="([^"]*)"/.exec(svg)?.[1].trim().split(/[\s,]+/).map(Number);
+    return box?.length === 4 && box[2] > 0 && box[3] > 0 ? {width: Math.ceil(box[2]), height: Math.ceil(box[3])} : {};
+  }
   function showDiagram(key, svg, error) {
-    const result = svg ? {url: URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}))} : {error};
+    const result = svg ? {url: URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'})), ...viewBoxSize(svg)} : {error};
     results.set(key, result);
     for (const figure of main.querySelectorAll('figure[data-zonks="' + key + '"]')) paint(figure, result);
   }

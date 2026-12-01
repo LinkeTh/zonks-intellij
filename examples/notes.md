@@ -11,22 +11,16 @@ A checkout flowchart:
 
 ```mermaid
 flowchart LR
-    A[Write Markdown] --> B{Has a diagram?}
+    A[Write Markdown] --> B{Has a diagram?} 
     B -- yes --> C[Zonks renders it]
     B -- no --> D[Plain text]
 ```
 
 A sequence diagram:
 
-```zonks
----
-config:
-  fontFamily: courier
-  sequence:
-    useMaxWidth: false
----
+```mermaid
 sequenceDiagram
-    Alice->>Bob: Hello
+    Alice->>Bob: Hello 
     Bob-->>Alice: Hi
 ```
 
