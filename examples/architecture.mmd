@@ -1,0 +1,79 @@
+flowchart TB
+    subgraph Clients
+        direction LR
+        Web[Web App] --- Mobile[Mobile App] --- Partner[Partner API] --- CLI[Admin CLI]
+    end
+
+    subgraph Edge [Edge Layer]
+        CDN((CDN)) --> WAF{{Web Application Firewall}}
+        WAF --> LB[Load Balancer]
+        LB --> GW[API Gateway]
+        GW --> RL{Rate limit ok?}
+        RL -->|no| R429[Reject with 429]
+        RL -->|yes| Auth[Auth Service]
+    end
+
+    subgraph Core [Core Services]
+        direction TB
+        subgraph Commerce
+            Cart[Cart Service] --> Pricing[Pricing Engine]
+            Pricing --> Promo[Promotions]
+            Cart --> Checkout[Checkout Orchestrator]
+            Checkout --> Pay[Payment Service]
+            Checkout --> Inv[Inventory Service]
+            Pay --> Fraud{Fraud score high?}
+            Fraud -->|yes| Review[Manual Review Queue]
+            Fraud -->|no| Capture[Capture Payment]
+        end
+        subgraph Accounts
+            Users[User Service] --> Profiles[Profile Service]
+            Users --> Prefs[Preferences]
+            Profiles --> Avatars[Avatar Processor]
+        end
+        subgraph Content
+            Catalog[Catalog Service] --> Search[Search Indexer]
+            Catalog --> Media[Media Pipeline]
+            Search --> Reco[Recommendation Engine]
+        end
+    end
+
+    subgraph Data [Data Layer]
+        UserDB[(User DB)]
+        OrderDB[(Order DB)]
+        CatalogDB[(Catalog DB)]
+        Cache[(Redis Cache)]
+        Lake[(Data Lake)]
+        Queue[[Event Bus]]
+    end
+
+    subgraph Ops [Operations]
+        Metrics[Metrics Collector] --> Alerts{Alert threshold?}
+        Alerts -->|breach| Pager[On-call Pager]
+        Alerts -->|ok| Dash[Dashboards]
+        Logs[Log Shipper] --> Lake
+        Tracing[Tracing Agent] --> Metrics
+    end
+
+    Web & Mobile & Partner --> CDN
+    CLI -.-> GW
+    Auth -->|token ok| Cart
+    Auth -->|token ok| Users
+    Auth -->|token ok| Catalog
+    Auth -.->|audit| Logs
+
+    Users --> UserDB
+    Profiles -.->|cache aside| Cache
+    Checkout ==> OrderDB
+    Capture ==>|settled| Queue
+    Inv --> OrderDB
+    Catalog --> CatalogDB
+    Search -.-> Cache
+    Reco -->|"Nightly model refresh from the order history and the click stream, retrained in batches"| Lake
+    Queue --> Reco
+    Queue --> Metrics
+    Review --> Pager
+
+    class Web,Mobile,Partner,CLI,CDN,WAF,LB,GW,RL,R429,Auth edge
+    class Cart,Pricing,Promo,Checkout,Pay,Inv,Fraud,Review,Capture,Users,Profiles,Prefs,Avatars,Catalog,Search,Media,Reco svc
+    class UserDB,OrderDB,CatalogDB,Cache,Lake,Queue data
+    class Metrics,Alerts,Pager,Dash,Logs,Tracing ops

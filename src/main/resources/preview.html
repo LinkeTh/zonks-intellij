@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--surface); color: var(--text); font: 13px sans-serif; }
+  #stage { position: absolute; inset: 0; cursor: grab; }
+  #stage.dragging { cursor: grabbing; }
+  #content { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-shadow: 0 1px 6px rgba(0, 0, 0, .15); }
+  #content svg { display: block; }
+  #empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--hint); }
+  #error { position: absolute; left: 8px; right: 8px; bottom: 8px; display: none; max-height: 40%; overflow: auto;
+           padding: 8px 10px; border: 1px solid var(--error); border-radius: 6px; background: var(--surface); color: var(--error);
+           font: 12px monospace; white-space: pre-wrap; }
+  #hint { position: absolute; right: 8px; top: 6px; color: var(--hint); font-size: 11px; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="content"></div></div>
+<div id="empty">Rendering…</div>
+<div id="hint">Wheel: zoom · Drag: pan · Double-click: fit</div>
+<div id="error"></div>
+<script>
+  const stage = document.getElementById('stage');
+  const content = document.getElementById('content');
+  const empty = document.getElementById('empty');
+  const error = document.getElementById('error');
+  let scale = 1, x = 0, y = 0, fitted = false, drag = null;
+  // Until the user zooms or pans, keep the diagram fitted as the panel settles and resizes.
+  let touched = false;
+
+  function setColors(colors) {
+    for (const [name, color] of Object.entries(colors)) document.documentElement.style.setProperty('--' + name, color);
+  }
+
+  function apply() { content.style.transform = `translate(${x}px, ${y}px) scale(${scale})`; }
+
+  function fit() {
+    const svg = content.querySelector('svg');
+    if (!svg) return;
+    const w = svg.width.baseVal.value, h = svg.height.baseVal.value;
+    if (!w || !h) return;
+    scale = Math.min(stage.clientWidth / w, stage.clientHeight / h, 1) * 0.95;
+    x = (stage.clientWidth - w * scale) / 2;
+    y = (stage.clientHeight - h * scale) / 2;
+    apply();
+  }
+
+  // svg: the new diagram, '' for none, null to keep the last one (on errors).
+  function show(svg, message) {
+    if (svg !== null) {
+      content.innerHTML = svg;
+      const element = content.querySelector('svg');
+      if (element) {
+        // Mermaid sizes its SVG to the container; give it its natural size so
+        // zooming is a transform of the whole drawing.
+        const box = element.viewBox.baseVal;
+        if (box && box.width) {
+          element.setAttribute('width', box.width);
+          element.setAttribute('height', box.height);
+          element.style.maxWidth = 'none';
+        }
+        if (!fitted) { fit(); fitted = true; }
+      } else {
+        fitted = false;
+      }
+      empty.style.display = element ? 'none' : 'flex';
+      empty.textContent = 'Empty document';
+    }
+    error.style.display = message ? 'block' : 'none';
+    error.textContent = message || '';
+  }
+
+  window.addEventListener('resize', () => { if (!touched) fit(); });
+
+  stage.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    touched = true;
+    const factor = Math.exp(-event.deltaY * 0.0015);
+    const next = Math.min(Math.max(scale * factor, 0.05), 20);
+    const k = next / scale;
+    x = event.clientX - (event.clientX - x) * k;
+    y = event.clientY - (event.clientY - y) * k;
+    scale = next;
+    apply();
+  }, { passive: false });
+  stage.addEventListener('mousedown', (event) => {
+    drag = { x: event.clientX - x, y: event.clientY - y };
+    touched = true;
+    stage.classList.add('dragging');
+  });
+  window.addEventListener('mousemove', (event) => {
+    if (!drag) return;
+    x = event.clientX - drag.x;
+    y = event.clientY - drag.y;
+    apply();
+  });
+  window.addEventListener('mouseup', () => { drag = null; stage.classList.remove('dragging'); });
+  stage.addEventListener('dblclick', () => { touched = false; fit(); });
+</script>
+</body>
+</html>

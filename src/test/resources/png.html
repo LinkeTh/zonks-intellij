@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>PNG export regression check</title>
+<script src="../../main/resources/capture.js"></script>
+<body>Running…
+<script>
+(async () => {
+  const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 100">
+    <foreignObject x="1400" y="20" width="80" height="50">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="background:red;width:80px;height:50px">Label</div>
+    </foreignObject></svg>`;
+  const image = new Image();
+  image.src = 'data:image/png;base64,' + await capturePng(source, '#123456');
+  await image.decode();
+  if (image.width !== 3000 || image.height !== 200) throw Error('Incorrect 2× dimensions');
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(image, 0, 0);
+  const pixel = (x, y) => Array.from(ctx.getImageData(x, y, 1, 1).data).join(',');
+  if (pixel(10, 10) !== '18,52,86,255') throw Error('Incorrect preview background');
+  if (pixel(2900, 100) !== '255,0,0,255') throw Error('Missing HTML label outside the viewport');
+  for (const [width, height, expectedWidth, expectedHeight] of [[8000, 10, 8192, 10], [3000, 3000, 4000, 4000]]) {
+    const large = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"/>`;
+    image.src = 'data:image/png;base64,' + await capturePng(large, '#ffffff');
+    await image.decode();
+    if (image.width !== expectedWidth || image.height !== expectedHeight) throw Error('Incorrect capped dimensions');
+  }
+  document.body.textContent = 'PASS';
+})().catch(error => { document.body.textContent = String(error); });
+</script>

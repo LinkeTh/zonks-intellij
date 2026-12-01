@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-zonks-shell'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<style>
+  :root { color-scheme: light dark; background: var(--surface); color: var(--text); font: 15px/1.6 system-ui, sans-serif }
+  * { box-sizing: border-box }
+  main { max-width: 860px; padding: 14px clamp(16px, 4vw, 36px) 2em; margin: auto; overflow-wrap: anywhere }
+  h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1em 0 .45em }
+  h1, h2 { border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); padding-bottom: .25em }
+  main > :first-child { margin-top: .35em }
+  p, ul, ol, blockquote, pre, table, figure { margin: .7em 0 1em }
+  figure { text-align: center; color: var(--hint); overflow: auto }
+  img { max-width: 100%; height: auto; vertical-align: middle }
+  blockquote { margin-left: 0; border-left: 3px solid var(--hint); padding-left: 1em }
+  code, pre { border-radius: 4px; background: color-mix(in srgb, currentColor 8%, transparent) }
+  code { padding: .1em .3em } pre { padding: .65em .9em; overflow: auto } pre code { background: none; padding: 0 }
+  figure pre { color: var(--error); text-align: left; white-space: pre-wrap }
+  table { border-collapse: collapse } th, td { padding: .25em .65em; border: 1px solid var(--hint) }
+  a { color: var(--text); text-decoration: underline } input { margin-right: .4em }
+</style>
+</head>
+<body><main></main>
+<script nonce="zonks-shell">
+  const main = document.querySelector('main');
+  const results = new Map();
+  function paint(figure, result) {
+    const node = document.createElement(result.url ? 'img' : 'pre');
+    if (result.url) {
+      node.alt = 'Mermaid diagram';
+      if (result.width) { node.width = result.width; node.height = result.height }
+      node.onload = () => { result.width = node.naturalWidth; result.height = node.naturalHeight };
+      node.src = result.url;
+    }
+    else node.textContent = result.error;
+    figure.replaceChildren(node);
+  }
+  function showDocument(html, colors, reset) {
+    for (const [name, value] of Object.entries(colors)) document.documentElement.style.setProperty('--' + name, value);
+    const y = window.scrollY;
+    main.innerHTML = html;
+    const used = new Set();
+    for (const figure of main.querySelectorAll('figure[data-zonks]')) {
+      const key = figure.dataset.zonks;
+      used.add(key);
+      if (!reset && results.has(key)) paint(figure, results.get(key));
+    }
+    for (const [key, result] of results) {
+      if (reset || !used.has(key)) {
+        if (result.url) URL.revokeObjectURL(result.url);
+        results.delete(key);
+      }
+    }
+    window.scrollTo(0, y);
+  }
+  function showDiagram(key, svg, error) {
+    const result = svg ? {url: URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}))} : {error};
+    results.set(key, result);
+    for (const figure of main.querySelectorAll('figure[data-zonks="' + key + '"]')) paint(figure, result);
+  }
+  main.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    event.preventDefault();
+    const href = link.getAttribute('href');
+    if (href.startsWith('#')) {
+      try { document.getElementById(decodeURIComponent(href.slice(1)))?.scrollIntoView() } catch {}
+    } else if (event.isTrusted) window.openMarkdownLink(href);
+  });
+  main.addEventListener('auxclick', event => event.preventDefault());
+  document.addEventListener('dragover', event => event.preventDefault());
+  document.addEventListener('drop', event => event.preventDefault());
+</script>
+</body></html>

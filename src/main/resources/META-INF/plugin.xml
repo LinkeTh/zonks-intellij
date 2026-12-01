@@ -1,0 +1,46 @@
+<idea-plugin url="https://derzonk.de/">
+    <id>dev.zonks.preview</id>
+    <name>zonks Mermaid</name>
+    <vendor email="derzonk@outlook.com" url="https://derzonk.de/">derZonk</vendor>
+    <description><![CDATA[
+        <p>Preview Mermaid diagrams offline in Markdown documents and standalone diagram files.
+        Open a Markdown file and select the <strong>Zonks</strong> tab to edit the source
+        beside a live preview of the entire document. Diagrams in <code>mermaid</code> and
+        <code>zonks</code> code fences render inline alongside headings, lists, and tables.
+        The preview updates as you type. If a diagram has a syntax error, its message
+        appears in place and the other diagrams stay visible.</p>
+        <ul>
+          <li>Open <code>.mmd</code> and <code>.mermaid</code> files to pan, zoom, and fit
+          the diagram. Source highlighting points to syntax errors while the last valid diagram stays visible.</li>
+          <li>Export a standalone diagram or an individual Markdown diagram as a PNG.</li>
+          <li>Follow the IDE’s light or dark theme, or choose a diagram theme and a classic or hand-drawn style.</li>
+          <li>Adjust the render timeout, layout width, background, and Mermaid limits for large diagrams.</li>
+        </ul>
+        <p>The bundled Zonks WebAssembly engine renders diagrams locally.
+        Requires a 2026.3 or later IntelliJ-based IDE with JCEF. Markdown support uses the IDE’s Markdown plugin.</p>
+        <p><a href="https://derzonk.de/">Zonks website</a> ·
+        <a href="https://github.com/LinkeTh/zonks-intellij">Plugin source and documentation</a> ·
+        <a href="https://github.com/LinkeTh/zonks-intellij/issues">Report an issue</a> ·
+        <a href="https://github.com/LinkeTh/zonks">Zonks engine</a></p>
+    ]]></description>
+    <change-notes><![CDATA[
+        <p>Initial release with live Markdown previews, inline Mermaid diagrams,
+        standalone diagram editing, IDE-aware themes, and PNG export.</p>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.jcef</depends>
+    <depends optional="true" config-file="zonks-markdown.xml">org.intellij.plugins.markdown</depends>
+
+    <applicationListeners>
+        <listener class="dev.zonks.intellij.ZonksAppearanceListener" topic="com.intellij.ide.ui.LafManagerListener"/>
+    </applicationListeners>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileEditorProvider implementation="dev.zonks.intellij.ZonksEditorProvider"/>
+        <applicationConfigurable parentId="tools"
+                                 instance="dev.zonks.intellij.ZonksConfigurable"
+                                 id="dev.zonks.intellij.settings"
+                                 displayName="Zonks"/>
+    </extensions>
+</idea-plugin>
