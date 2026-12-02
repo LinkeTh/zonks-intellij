@@ -24,6 +24,14 @@
         <a href="https://github.com/LinkeTh/zonks">Zonks engine</a></p>
     ]]></description>
     <change-notes><![CDATA[
+        <p><b>0.1.1</b></p>
+        <ul>
+          <li>Previews render 30 ms after an edit instead of 300 ms, so diagrams follow your typing.</li>
+          <li>The Markdown preview uses the full panel width, like the IDE's own Markdown preview.</li>
+          <li>Fixed: with several diagrams in a Markdown document, editing one no longer resizes the others.
+              Every diagram is shown at its own size and scaled down only when the panel is narrower.</li>
+        </ul>
+        <p><b>0.1.0</b></p>
         <p>Initial release with live Markdown previews, inline Mermaid diagrams,
         standalone diagram editing, IDE-aware themes, and PNG export.</p>
     ]]></change-notes>
