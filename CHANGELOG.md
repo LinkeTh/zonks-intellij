@@ -4,6 +4,18 @@ All notable changes to zonks Mermaid are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.1.2 - 2026-12-02
+
+### Changed
+
+- Built on the [Zonks](https://github.com/LinkeTh/zonks) 0.1.1 engine.
+
+### Fixed
+
+- Sequence and ZenUML diagrams show a front matter `title`, like a `title` statement.
+- Sequence notes, actor boxes and messages are sized to the font their text is drawn in, so text no longer
+  overflows its box. A note over two actors widens to fit its text, unless it wraps.
+
 ## 0.1.1 - 2026-12-02
 
 ### Changed

@@ -24,6 +24,12 @@
         <a href="https://github.com/LinkeTh/zonks">Zonks engine</a></p>
     ]]></description>
     <change-notes><![CDATA[
+        <p><b>0.1.2</b></p>
+        <ul>
+          <li>Built on the Zonks 0.1.1 engine.</li>
+          <li>Fixed: sequence and ZenUML diagrams show a front matter title.</li>
+          <li>Fixed: sequence notes, actor boxes and messages fit their text; an unwrapped note over two actors widens to fit.</li>
+        </ul>
         <p><b>0.1.1</b></p>
         <ul>
           <li>Previews render 30 ms after an edit instead of 300 ms, so diagrams follow your typing.</li>

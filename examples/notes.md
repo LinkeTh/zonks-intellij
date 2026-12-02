@@ -10,6 +10,9 @@ Select the **Zonks** editor tab to see both diagrams inline. To save one, right-
 A checkout flowchart:
 
 ```mermaid
+---
+title: 234
+---
 flowchart LR
     A[Write Markdown] --> B{Has a diagram?}
     B -- yes --> C[Zonks renders it]
@@ -20,6 +23,7 @@ A sequence diagram:
 
 ```zonks
 ---
+title: 234
 config:
   fontFamily: courier
   sequence:
