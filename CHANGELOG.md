@@ -4,6 +4,17 @@ All notable changes to zonks Mermaid are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.1.3 - 2026-12-03
+
+### Added
+
+- Mermaid 12.4 grid layout (`layout: grid`) places nodes in specific rows and columns.
+- Flowcharts support the Mermaid 12.4 BPMN shapes: events, activities, gateways and data stores.
+
+### Changed
+
+- Built on the [Zonks](https://github.com/LinkeTh/zonks) 0.1.2 engine.
+
 ## 0.1.2 - 2026-12-02
 
 ### Changed

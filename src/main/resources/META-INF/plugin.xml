@@ -24,6 +24,12 @@
         <a href="https://github.com/LinkeTh/zonks">Zonks engine</a></p>
     ]]></description>
     <change-notes><![CDATA[
+        <p><b>0.1.3</b></p>
+        <ul>
+          <li>Built on the Zonks 0.1.2 engine.</li>
+          <li>Added: Mermaid 12.4 grid layout (<code>layout: grid</code>) to place nodes in rows and columns.</li>
+          <li>Added: Mermaid 12.4 BPMN shapes in flowcharts (events, activities, gateways, data stores).</li>
+        </ul>
         <p><b>0.1.2</b></p>
         <ul>
           <li>Built on the Zonks 0.1.1 engine.</li>
