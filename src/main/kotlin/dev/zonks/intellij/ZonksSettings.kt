@@ -3,6 +3,7 @@ package dev.zonks.intellij
 import com.intellij.ide.ui.LafManager
 import com.intellij.ide.ui.LafManagerListener
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.State
@@ -18,13 +19,10 @@ import com.intellij.util.messages.Topic
 import com.intellij.util.ui.FormBuilder
 import com.intellij.util.ui.UIUtil
 import java.awt.Color
+import javax.swing.DefaultComboBoxModel
 import javax.swing.JComponent
 
 private const val AUTO = "Follow IDE"
-private val themes = listOf("zonks", "zonks-dark", "yeti", "yeti-dark", "nord", "nord-dark",
-    "dracula", "dracula-dark", "tokyo-night", "tokyo-night-dark", "catppuccin", "catppuccin-dark", "hornet", "hornet-dark",
-    "base", "default", "dark", "forest", "neutral", "neo", "neo-dark",
-    "redux", "redux-dark", "redux-color", "redux-dark-color")
 
 internal fun interface PreviewSettingsListener {
     fun refresh()
@@ -64,15 +62,15 @@ internal data class PreviewColors(val surface: String, val text: String, val hin
 class ZonksSettings : PersistentStateComponent<ZonksSettings.Data> {
     data class Data(
         var theme: String = AUTO,
-        var handDrawn: Boolean = false,
+        var look: String = "default",
         var background: String = "",
         var layoutWidth: Int = 0,
         var timeoutSeconds: Int = 5,
         var liftLimits: Boolean = true,
     ) {
         internal fun options(dark: Boolean) = RenderOptions(
-            theme = theme.takeIf { it in themes } ?: if (dark) "zonks-dark" else "zonks",
-            look = if (handDrawn) "handDrawn" else "classic",
+            theme = theme.takeUnless { it == AUTO || it.isBlank() } ?: if (dark) "zonks-dark" else "zonks",
+            look = look.ifBlank { "default" },
             background = background.ifEmpty { null },
             width = layoutWidth.takeIf { it in 1..100_000 },
             timeoutSeconds = timeoutSeconds.takeIf { it > 0 } ?: 5,
@@ -93,8 +91,8 @@ class ZonksSettings : PersistentStateComponent<ZonksSettings.Data> {
 
 /** Settings | Tools | Zonks. */
 class ZonksConfigurable : Configurable {
-    private val theme = ComboBox((listOf(AUTO) + themes).toTypedArray())
-    private val look = ComboBox(arrayOf("Classic", "Hand-drawn"))
+    private val theme = ComboBox(arrayOf(AUTO))
+    private val look = ComboBox(arrayOf("default"))
     private val background = JBTextField().apply { emptyText.text = "Automatic, or #RRGGBB" }
     private val width = JBTextField().apply { emptyText.text = "Engine default" }
     private val timeout = JBTextField()
@@ -104,6 +102,7 @@ class ZonksConfigurable : Configurable {
 
     override fun createComponent(): JComponent {
         reset()
+        val app = ApplicationManager.getApplication()
         return FormBuilder.createFormBuilder()
             .addLabeledComponent("Diagram theme", theme)
             .addLabeledComponent("Diagram look", look)
@@ -112,7 +111,29 @@ class ZonksConfigurable : Configurable {
             .addLabeledComponent("Render timeout (seconds)", timeout)
             .addComponent(limits)
             .addComponentFillVertically(javax.swing.JPanel(), 0)
-            .panel
+            .panel.also { panel ->
+                app.executeOnPooledThread {
+                    val catalog = ZonksRenderer.getInstance().catalog() ?: return@executeOnPooledThread
+                    app.invokeLater({
+                        theme.offer(listOf(AUTO) + catalog.themes)
+                        look.offer(catalog.looks)
+                    }, ModalityState.stateForComponent(panel))
+                }
+            }
+    }
+
+    /** Replaces the choices with the engine's names and keeps the current pick. */
+    private fun ComboBox<String>.offer(names: List<String>) {
+        val picked = selectedItem as String
+        model = DefaultComboBoxModel((names + listOfNotNull(picked.takeUnless { it in names })).toTypedArray())
+        selectedItem = picked
+    }
+
+    /** Selects [name], adding it when the engine's names are not loaded yet. */
+    private fun ComboBox<String>.pick(name: String) {
+        val model = model as DefaultComboBoxModel<String>
+        if (model.getIndexOf(name) < 0) model.addElement(name)
+        selectedItem = name
     }
 
     private fun readForm(): ZonksSettings.Data {
@@ -123,8 +144,7 @@ class ZonksConfigurable : Configurable {
             ?: throw ConfigurationException("Enter a layout width between 1 and 100,000 pixels.")
         val seconds = timeout.text.trim().toIntOrNull()?.takeIf { it > 0 }
             ?: throw ConfigurationException("Enter a positive whole number of seconds.")
-        return ZonksSettings.Data(theme.selectedItem as String, look.selectedIndex == 1,
-            color, pixels, seconds, limits.isSelected)
+        return ZonksSettings.Data(theme.selectedItem as String, look.selectedItem as String, color, pixels, seconds, limits.isSelected)
     }
 
     override fun isModified() = try {
@@ -138,8 +158,8 @@ class ZonksConfigurable : Configurable {
 
     override fun reset() {
         val state = ZonksSettings.getInstance().state
-        theme.selectedItem = state.theme.takeIf { it in themes } ?: AUTO
-        look.selectedIndex = if (state.handDrawn) 1 else 0
+        theme.pick(state.theme.ifBlank { AUTO })
+        look.pick(state.look.ifBlank { "default" })
         background.text = state.background
         width.text = state.layoutWidth.takeIf { it != 0 }?.toString().orEmpty()
         timeout.text = state.timeoutSeconds.toString()

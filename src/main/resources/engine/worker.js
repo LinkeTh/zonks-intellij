@@ -1,4 +1,4 @@
-import init, { Renderer } from "./zonks_wasm.js";
+import init, { Renderer, looks, themes } from "./zonks_wasm.js";
 
 async function fetchAsset(path) {
   const response = await fetch(path);
@@ -33,7 +33,7 @@ try {
       }
     }
   };
-  self.postMessage({ type: "ready" });
+  self.postMessage({ type: "ready", themes: themes(), looks: looks() });
 } catch (error) {
   self.postMessage({ type: "crash", message: String(error) });
 }

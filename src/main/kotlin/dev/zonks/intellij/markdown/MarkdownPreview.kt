@@ -59,7 +59,8 @@ internal class MarkdownPreview(private val project: Project, private val file: V
         // The IDE creates alternate editors even for files opened in the ordinary Markdown tab.
         panel.addHierarchyListener {
             if (it.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong() != 0L) {
-                if (panel.isShowing && browser == null) openBrowser()
+                // Added inside the panel's addNotify, the browser component would get a second addNotify and leak its first timer.
+                if (panel.isShowing && browser == null) app.invokeLater({ if (browser == null && panel.isShowing) openBrowser() }, { disposed })
                 schedule(0)
             }
         }

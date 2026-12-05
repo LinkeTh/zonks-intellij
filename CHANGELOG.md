@@ -4,6 +4,17 @@ All notable changes to zonks Mermaid are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.0 - 2026-12-07
+
+### Changed
+
+- Built on the [Zonks](https://github.com/LinkeTh/zonks) 0.2.0 engine.
+
+### Fixed
+
+- The Markdown preview no longer jumps while you edit a diagram: the diagram keeps its previous picture until the new  render arrives.
+- Closing the IDE with a Markdown preview open no longer reports a memory leak in the plugin.
+
 ## 0.1.3 - 2026-12-03
 
 ### Added

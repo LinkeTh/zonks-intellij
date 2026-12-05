@@ -11,7 +11,7 @@ Open a Markdown file and select the **Zonks** editor tab at the bottom. The spli
 
 In **Settings → Tools → Zonks**, **Follow IDE** switches diagrams between Zonks Light and Zonks Dark. You can also pin any built-in Zonks or Mermaid theme. A theme specified in a diagram’s front matter or init directive takes precedence. Open previews refresh when you apply settings or change IDE appearance.
 
-Choose Classic or Hand-drawn, set a custom diagram background as `#RRGGBB` (blank uses the theme canvas), or set a layout width of 1–100,000 pixels for Gantt and C4 diagrams. The render timeout defaults to five seconds after startup and accepts a positive whole number of seconds.
+Every diagram uses Mermaid's `neo` look. Set a custom diagram background as `#RRGGBB` (blank uses the theme canvas), or set a layout width of 1–100,000 pixels for Gantt and C4 diagrams. The render timeout defaults to five seconds after startup and accepts a positive whole number of seconds.
 
 **Lift Mermaid text and edge limits** is enabled by default. It accepts up to 1 MiB of UTF-8 source and sets Mermaid’s `maxTextSize` to 100,000,000 and `maxEdges` to 1,000,000. Turning it off restores the 256,000-byte input limit and Mermaid’s defaults of 50,000 UTF-16 units of diagram text and 500 edges. SVG output is limited to 32 MiB in both modes.
 
@@ -26,7 +26,7 @@ Export renders the current editor text, including unsaved edits, with the active
 1. Check out [Zonks](https://github.com/LinkeTh/zonks) alongside this repository as `../zonks`. The build uses its current working tree, including local edits.
 2. Install JDK 25 and the prerequisites for `cargo xtask wasm build` in the [Zonks WASM build instructions](https://github.com/LinkeTh/zonks/blob/main/crates/zonks-wasm/README.md). These include the Rust WASM target, the wasm-bindgen CLI matching the sibling Cargo.lock and Binaryen's wasm-opt.
 3. Run `./gradlew buildPlugin`. Gradle targets RustRover 2026.3.1 by default. To use an installed copy, pass `-PplatformLocalPath=/path/to/RustRover`.
-4. In **Settings → Plugins → Install Plugin from Disk**, choose `build/distributions/zonks-intellij-0.1.3.zip` and restart when prompted.
+4. In **Settings → Plugins → Install Plugin from Disk**, choose `build/distributions/zonks-intellij-0.2.0.zip` and restart when prompted.
 
 If upgrading from the old local plugin (`dev.zonks.intellij`), uninstall it, restart the IDE, and install **zonks Mermaid** by **derZonk** (`dev.zonks.preview`). Keep your IDE configuration directory. The plugin reads your existing appearance and render preferences from `zonks.xml`.
 

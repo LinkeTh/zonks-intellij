@@ -33,6 +33,9 @@ sealed interface RenderResult {
     }
 }
 
+/** The names `config.theme` and `config.look` accept, as the engine reports them. */
+internal data class Catalog(val themes: List<String>, val looks: List<String>)
+
 /** Serializes background editor and Markdown requests on one WASM instance. */
 @Service(Service.Level.APP)
 class ZonksRenderer : Disposable {
@@ -47,10 +50,7 @@ class ZonksRenderer : Disposable {
             return RenderResult.Failure("A diagram render requires a background thread", transient = true)
         }
         synchronized(renderLock) {
-            val engine = synchronized(this) {
-                if (disposed) return RenderResult.Failure("Renderer closed", transient = true)
-                session ?: EngineSession().also { session = it }
-            }
+            val engine = engine() ?: return RenderResult.Failure("Renderer closed", transient = true)
             return try {
                 engine.render(++nextId, source, options)
             } catch (e: Exception) {
@@ -62,6 +62,15 @@ class ZonksRenderer : Disposable {
             }
         }
     }
+
+    /** Blocks until the engine is up; null when it cannot start. Call off the EDT. */
+    internal fun catalog(): Catalog? = try {
+        engine()?.catalog()
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun engine() = synchronized(this) { if (disposed) null else session ?: EngineSession().also { session = it } }
 
     override fun dispose() {
         synchronized(this) {
@@ -84,6 +93,7 @@ private class EngineSession {
     @Volatile private var closed = false
     @Volatile private var pending: Request? = null
     @Volatile private var fault: String? = null
+    @Volatile private var catalog: Catalog? = null
 
     private data class Request(val id: Long, val reply: CompletableFuture<RenderResult>)
 
@@ -120,12 +130,16 @@ private class EngineSession {
         }
     }
 
+    private fun host() = try {
+        ready.get(30, TimeUnit.SECONDS)
+    } catch (_: TimeoutException) {
+        error("Zonks renderer initialization timed out")
+    }
+
+    fun catalog(): Catalog = host().let { catalog!! }
+
     fun render(id: Long, source: String, options: RenderOptions): RenderResult {
-        val host = try {
-            ready.get(30, TimeUnit.SECONDS)
-        } catch (_: TimeoutException) {
-            error("Zonks renderer initialization timed out")
-        }
+        val host = host()
         val request = Request(id, CompletableFuture())
         pending = request
         try {
@@ -144,7 +158,11 @@ private class EngineSession {
     private fun receive(json: String, host: JBCefBrowser) {
         val data = JsonParser.parseString(json).asJsonObject
         when (data["type"].asString) {
-            "ready" -> ready.complete(host)
+            "ready" -> {
+                fun names(key: String) = data[key].asJsonArray.map { it.asString }
+                catalog = Catalog(names("themes"), names("looks"))
+                ready.complete(host)
+            }
             "crash" -> fail(data["message"].asString)
             "failed", "svg" -> {
                 val request = pending ?: return

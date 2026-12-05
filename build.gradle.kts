@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "dev.zonks"
-version = "0.1.3"
+version = "0.2.0"
 
 repositories {
     mavenCentral()
@@ -78,7 +78,6 @@ tasks.processResources {
             "zonks/src/**/MERMAID-LICENSE",
             "zonks-katex/*LICENSE",
             "zonks-svg/src/bezier/KURBO-LICENSE",
-            "zonks-svg/src/rough_rs/LICENSE",
         )
         into("licenses/zonks/crates")
     }
