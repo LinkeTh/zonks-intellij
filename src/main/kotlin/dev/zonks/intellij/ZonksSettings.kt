@@ -22,7 +22,7 @@ import javax.swing.JComponent
 
 private const val AUTO = "Follow IDE"
 private val themes = listOf("zonks", "zonks-dark", "yeti", "yeti-dark", "nord", "nord-dark",
-    "dracula", "dracula-dark", "tokyo-night", "tokyo-night-dark", "catppuccin", "catppuccin-dark",
+    "dracula", "dracula-dark", "tokyo-night", "tokyo-night-dark", "catppuccin", "catppuccin-dark", "hornet", "hornet-dark",
     "base", "default", "dark", "forest", "neutral", "neo", "neo-dark",
     "redux", "redux-dark", "redux-color", "redux-dark-color")
 

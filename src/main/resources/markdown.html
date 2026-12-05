@@ -38,12 +38,15 @@
   function showDocument(html, colors, reset) {
     for (const [name, value] of Object.entries(colors)) document.documentElement.style.setProperty('--' + name, value);
     const y = window.scrollY;
+    // An edited diagram gets a new key; keep the picture at the same position until its render arrives, so the page does not collapse and jump.
+    const previous = [...main.querySelectorAll('figure[data-zonks]')].map(figure => figure.firstElementChild);
     main.innerHTML = html;
     const used = new Set();
-    for (const figure of main.querySelectorAll('figure[data-zonks]')) {
+    for (const [index, figure] of main.querySelectorAll('figure[data-zonks]').entries()) {
       const key = figure.dataset.zonks;
       used.add(key);
       if (!reset && results.has(key)) paint(figure, results.get(key));
+      else if (previous[index]) figure.replaceChildren(previous[index]);
     }
     for (const [key, result] of results) {
       if (reset || !used.has(key)) {
