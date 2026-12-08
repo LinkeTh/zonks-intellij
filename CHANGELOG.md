@@ -4,15 +4,24 @@ All notable changes to zonks Mermaid are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.2.0 - 2026-12-07
+## 0.2.0 - 2026-12-08
+
+### Added
+
+- Settings | Tools | Zonks offers every theme and look the engine ships. New looks such as `cutwork`, `softform`,
+  `comic` and `pixel` restyle the node shapes.
 
 ### Changed
 
 - Built on the [Zonks](https://github.com/LinkeTh/zonks) 0.2.0 engine.
 
+### Removed
+
+- The hand-drawn look, which the engine no longer draws. A saved hand-drawn choice falls back to `default`.
+
 ### Fixed
 
-- The Markdown preview no longer jumps while you edit a diagram: the diagram keeps its previous picture until the new  render arrives.
+- The Markdown preview no longer jumps while you edit a diagram: the diagram keeps its previous picture until the new render arrives.
 - Closing the IDE with a Markdown preview open no longer reports a memory leak in the plugin.
 
 ## 0.1.3 - 2026-12-03

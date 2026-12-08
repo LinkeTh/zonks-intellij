@@ -27,7 +27,9 @@
         <p><b>0.2.0</b></p>
         <ul>
           <li>Built on the Zonks 0.2.0 engine.</li>
-          <li>Fixed:The Markdown preview no longer jumps while you edit a diagram: the diagram keeps its previous picture until the new  render arrives.</li>
+          <li>Added: the settings offer every theme and look the engine ships, including the new looks such as cutwork, softform, comic and pixel.</li>
+          <li>Removed: the hand-drawn look, which the engine no longer draws; a saved hand-drawn choice falls back to default.</li>
+          <li>Fixed: the Markdown preview no longer jumps while you edit a diagram: the diagram keeps its previous picture until the new render arrives.</li>
           <li>Fixed: Closing the IDE with a Markdown preview open no longer reports a memory leak in the plugin.</li>
         </ul>
         <p><b>0.1.3</b></p>
