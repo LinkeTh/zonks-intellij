@@ -13,7 +13,7 @@
           <li>Open <code>.mmd</code> and <code>.mermaid</code> files to pan, zoom, and fit
           the diagram. Source highlighting points to syntax errors while the last valid diagram stays visible.</li>
           <li>Export a standalone diagram or an individual Markdown diagram as a PNG.</li>
-          <li>Follow the IDE’s light or dark theme, or choose a diagram theme and a classic or hand-drawn style.</li>
+          <li>Follow the IDE’s light or dark theme, or choose a diagram theme and look.</li>
           <li>Adjust the render timeout, layout width, background, and Mermaid limits for large diagrams.</li>
         </ul>
         <p>The bundled Zonks WebAssembly engine renders diagrams locally.
@@ -24,6 +24,14 @@
         <a href="https://github.com/LinkeTh/zonks">Zonks engine</a></p>
     ]]></description>
     <change-notes><![CDATA[
+        <p><b>0.2.1</b></p>
+        <ul>
+          <li>Added: the Markdown preview scrolls with the editor.</li>
+          <li>Added: fenced code is highlighted like the editor, with the IDE's language support and colour scheme.</li>
+          <li>Added: footnotes render as numbered links to notes after the document; links to a section of another file open it at the heading.</li>
+          <li>Changed: remote <code>https</code> images are shown; paths starting with <code>/</code> resolve against the project root; raw HTML keeps anchors, <code>align</code> and <code>&lt;mark&gt;</code>.</li>
+          <li>Fixed: front matter shows as a table, GitHub alerts as coloured callouts, and math as code with its source.</li>
+        </ul>
         <p><b>0.2.0</b></p>
         <ul>
           <li>Built on the Zonks 0.2.0 engine.</li>

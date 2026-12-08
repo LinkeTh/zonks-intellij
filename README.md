@@ -26,7 +26,7 @@ Export renders the current editor text, including unsaved edits, with the active
 1. Check out [Zonks](https://github.com/LinkeTh/zonks) alongside this repository as `../zonks`. The build uses its current working tree, including local edits.
 2. Install JDK 25 and the prerequisites for `cargo xtask wasm build` in the [Zonks WASM build instructions](https://github.com/LinkeTh/zonks/blob/main/crates/zonks-wasm/README.md). These include the Rust WASM target, the wasm-bindgen CLI matching the sibling Cargo.lock and Binaryen's wasm-opt.
 3. Run `./gradlew buildPlugin`. Gradle targets RustRover 2026.3.1 by default. To use an installed copy, pass `-PplatformLocalPath=/path/to/RustRover`.
-4. In **Settings → Plugins → Install Plugin from Disk**, choose `build/distributions/zonks-intellij-0.2.0.zip` and restart when prompted.
+4. In **Settings → Plugins → Install Plugin from Disk**, choose `build/distributions/zonks-intellij-0.2.1.zip` and restart when prompted.
 
 If upgrading from the old local plugin (`dev.zonks.intellij`), uninstall it, restart the IDE, and install **zonks Mermaid** by **derZonk** (`dev.zonks.preview`). Keep your IDE configuration directory. The plugin reads your existing appearance and render preferences from `zonks.xml`.
 
