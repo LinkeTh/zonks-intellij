@@ -3,9 +3,10 @@ package dev.zonks.intellij.markdown
 import com.google.gson.Gson
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.editor.Document
+import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.event.DocumentEvent
 import com.intellij.openapi.editor.event.DocumentListener
+import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.fileEditor.FileEditorState
@@ -27,6 +28,7 @@ import dev.zonks.intellij.RenderOptions
 import dev.zonks.intellij.RenderResult
 import dev.zonks.intellij.ZonksRenderer
 import dev.zonks.intellij.ZonksSettings
+import org.intellij.plugins.markdown.lang.MarkdownFileType
 import java.awt.BorderLayout
 import java.awt.event.HierarchyEvent
 import java.beans.PropertyChangeListener
@@ -40,8 +42,9 @@ import org.cef.browser.CefBrowser
 import org.cef.browser.CefFrame
 import org.cef.handler.CefLoadHandlerAdapter
 
-internal class MarkdownPreview(private val project: Project, private val file: VirtualFile, private val document: Document) :
+internal class MarkdownPreview(private val project: Project, private val file: VirtualFile, private val editor: Editor) :
     UserDataHolderBase(), FileEditor {
+    private val document = editor.document
     private val panel = JPanel(BorderLayout())
     private var browser: JBCefBrowser? = null
     private val queue = Alarm(Alarm.ThreadToUse.POOLED_THREAD, this)
@@ -67,6 +70,7 @@ internal class MarkdownPreview(private val project: Project, private val file: V
         document.addDocumentListener(object : DocumentListener {
             override fun documentChanged(event: DocumentEvent) = schedule(RENDER_DEBOUNCE_MS)
         }, this)
+        editor.scrollingModel.addVisibleAreaListener({ followEditor() }, this)
         app.messageBus.connect(this).subscribe(PreviewSettingsListener.TOPIC, PreviewSettingsListener { schedule(0) })
     }
 
@@ -106,7 +110,11 @@ internal class MarkdownPreview(private val project: Project, private val file: V
         } else {
             val path = files?.resolve(reference) ?: return
             val target = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path) ?: return
-            app.invokeLater({ OpenFileDescriptor(project, target).navigate(true) }, project.disposed)
+            app.invokeLater({
+                val text = uri.fragment?.takeIf { target.fileType === MarkdownFileType.INSTANCE }?.let { FileDocumentManager.getInstance().getDocument(target)?.text }
+                val offset = text?.let { anchorOffset(it, uri.fragment) }
+                (if (offset == null) OpenFileDescriptor(project, target) else OpenFileDescriptor(project, target, offset)).navigate(true)
+            }, project.disposed)
         }
     }
 
@@ -125,7 +133,7 @@ internal class MarkdownPreview(private val project: Project, private val file: V
         val known = if (reset) emptySet() else rendered.toSet()
         queue.addRequest({
             val page = try {
-                markdownPage(source.toString(), { if (request != revision) throw CancellationException() }) { files?.image(it) }
+                markdownPage(source.toString(), { if (request != revision) throw CancellationException() }, ::highlightFence) { files?.image(it) }
             } catch (_: CancellationException) {
                 return@addRequest
             }
@@ -134,6 +142,7 @@ internal class MarkdownPreview(private val project: Project, private val file: V
                 if (reset) rendered.clear()
                 rendered.retainAll(page.diagrams.keys)
                 script("showDocument(${gson.toJson(page.html)}, ${gson.toJson(colors)}, $reset)")
+                if (reset) followEditor()
             }
             for ((key, diagram) in page.diagrams) {
                 if (request != revision) break
@@ -149,6 +158,12 @@ internal class MarkdownPreview(private val project: Project, private val file: V
                 }
             }
         }, delay)
+    }
+
+    /** Scrolls the preview to the source at the editor's top visible line. */
+    private fun followEditor() {
+        if (!ready) return
+        script("scrollToSource(${editor.logicalPositionToOffset(editor.xyToLogicalPosition(editor.scrollingModel.visibleArea.location))})")
     }
 
     private fun later(request: Long, action: () -> Unit) =

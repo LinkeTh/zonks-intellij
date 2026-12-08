@@ -9,8 +9,8 @@ What the plugin does with your data:
   source never leaves the IDE.
 - **Local asset server.** To feed the IDE's built-in browser (JCEF), the plugin serves its own bundled files (the engine
   and fonts) from a server bound to `127.0.0.1`. It is not reachable from other machines and serves nothing else.
-- **Markdown preview.** Documents are rendered in memory. Images are shown only if they are local files; remote images
-  are not loaded.
+- **Markdown preview.** Documents are rendered in memory. Local images are read from disk. Remote images with an `https` address
+  are loaded from their server when the preview shows them, like in the IDE's own Markdown preview; `http` images are not loaded.
 - **Links.** A web link in a preview opens in your default browser, and only when you click it.
 - **PNG export.** Images are written only to the location you choose.
 - **Settings.** Your rendering preferences (theme, hand-drawn style, background, layout width, timeout, limits) are

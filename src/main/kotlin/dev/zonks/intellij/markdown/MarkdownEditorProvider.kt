@@ -16,7 +16,7 @@ internal class MarkdownEditorProvider : FileEditorProvider, DumbAware {
 
     override fun createEditor(project: Project, file: VirtualFile): FileEditor {
         val text = TextEditorProvider.getInstance().createEditor(project, file) as TextEditor
-        val preview = MarkdownPreview(project, file, text.editor.document)
+        val preview = MarkdownPreview(project, file, text.editor)
         return TextEditorWithPreview(text, preview, "Zonks", TextEditorWithPreview.Layout.SHOW_EDITOR_AND_PREVIEW)
     }
 

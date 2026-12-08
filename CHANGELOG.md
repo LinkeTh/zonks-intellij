@@ -4,6 +4,27 @@ All notable changes to zonks Mermaid are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- The Markdown preview follows the editor: scrolling the source scrolls the preview to the same place.
+- Fenced code is highlighted like the editor, with the IDE's language support and colour scheme.
+- Footnotes (`[^1]`) render as numbered links to notes after the document, with back links.
+- A link to a section of another file (`other.md#section`) opens that file at the heading.
+
+### Changed
+
+- The Markdown preview shows remote images with an `https` address instead of their alt text.
+- Paths starting with `/` resolve against the project root, for images and links.
+- Raw HTML keeps `id`/`name` anchors, `align` (centred README logos and headers) and `<mark>`.
+
+### Fixed
+
+- Front matter shows as a table instead of a heading.
+- GitHub alerts (`> [!NOTE]` and its siblings) show as coloured callouts instead of plain paragraphs.
+- Math (`$x$`, `$$…$$`) shows its source with the dollar signs, as code.
+
 ## 0.2.0 - 2026-12-08
 
 ### Added
