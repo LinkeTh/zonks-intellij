@@ -38,10 +38,11 @@ internal fun markdownPage(
     val header = frontMatterBlock.find(source)
     // Blanked rather than cut, so source offsets stay those of the document.
     val text = if (header == null) source else source.substring(0, header.range.last + 1).replace(notNewline, " ") + source.substring(header.range.last + 1)
-    val tree = MarkdownParser(flavour, assertionsEnabled = false, cancellationToken = cancellation).buildMarkdownTreeFromString(text as CharSequence)
+    val parser = MarkdownParser(flavour, assertionsEnabled = false, cancellationToken = cancellation)
+    val tree = parser.buildMarkdownTreeFromString(text as CharSequence)
     val footnotes = Footnotes(tree, text)
     val markup = html(text, tree, footnotes, sourcePositions = true) +
-        footnotes.section { body -> html(body, MarkdownParser(flavour).buildMarkdownTreeFromString(body), null, sourcePositions = false) }
+        footnotes.section { body -> html(body, parser.buildMarkdownTreeFromString(body as CharSequence), null, sourcePositions = false) }
     val doc = Cleaner(markdownTags).clean(Jsoup.parseBodyFragment(markup, "https://preview.invalid/"))
     doc.outputSettings().prettyPrint(false)
 
