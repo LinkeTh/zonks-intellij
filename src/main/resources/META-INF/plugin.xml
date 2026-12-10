@@ -24,6 +24,10 @@
         <a href="https://github.com/LinkeTh/zonks">Zonks engine</a></p>
     ]]></description>
     <change-notes><![CDATA[
+        <p><b>0.2.3</b></p>
+        <ul>
+          <li>Built on the Zonks 0.2.3 engine.</li>
+        </ul>
         <p><b>0.2.2</b></p>
         <ul>
           <li>Built on the Zonks 0.2.2 engine.</li>
