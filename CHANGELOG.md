@@ -4,6 +4,14 @@ All notable changes to zonks Mermaid are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.5 - 2026-12-13
+
+### Changed
+
+- Built on the [Zonks](https://github.com/LinkeTh/zonks) 0.2.5 engine: diagrams render faster (sequence, C4, gantt
+  and other families about twice as fast, large flowcharts about a quarter faster), more ZenUML syntax, CSS Color 4/5
+  colours, and characters no font covers draw instead of failing.
+
 ## 0.2.4 - 2026-12-12
 
 ### Changed
