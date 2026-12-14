@@ -24,6 +24,10 @@
         <a href="https://github.com/LinkeTh/zonks">Zonks engine</a></p>
     ]]></description>
     <change-notes><![CDATA[
+        <p><b>0.2.6</b></p>
+        <ul>
+          <li>Built on the Zonks 0.2.6 engine: wrapped labels break and centre as in the browser, Gantt date formats follow Mermaid exactly, C4, ER, use-case and block syntax that used to fail now renders, and deeply nested block diagrams render in milliseconds.</li>
+        </ul>
         <p><b>0.2.5</b></p>
         <ul>
           <li>Built on the Zonks 0.2.5 engine: faster rendering, more ZenUML syntax, CSS Color 4/5 colours, and characters no font covers draw instead of failing.</li>

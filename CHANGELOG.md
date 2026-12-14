@@ -4,6 +4,15 @@ All notable changes to zonks Mermaid are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.6 - 2026-12-14
+
+### Changed
+
+- Built on the [Zonks](https://github.com/LinkeTh/zonks) 0.2.6 engine: wrapped labels break and centre as in the
+  browser, Gantt date formats follow Mermaid exactly, C4, ER, use-case and block syntax that used to fail now renders,
+  deeply nested block diagrams render in milliseconds, and class and kanban diagrams no longer carry an `undefined`
+  class.
+
 ## 0.2.5 - 2026-12-13
 
 ### Changed
