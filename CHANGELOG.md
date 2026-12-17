@@ -4,6 +4,15 @@ All notable changes to zonks Mermaid are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.3.0 - 2026-12-17
+
+### Changed
+
+- Built on the [Zonks](https://github.com/LinkeTh/zonks) 0.3.0 engine: subgraphs are only as large as their nodes
+  need and edges run straight through nested subgraphs, diagrams embed only the characters they draw of each font
+  (a few KiB instead of whole fonts per preview), Hebrew and Coptic text draws, and
+  `containerColors: true` in a diagram's configuration colours subgraphs and other containers with the zonks themes.
+
 ## 0.2.6 - 2026-12-14
 
 ### Changed

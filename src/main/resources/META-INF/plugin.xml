@@ -24,6 +24,10 @@
         <a href="https://github.com/LinkeTh/zonks">Zonks engine</a></p>
     ]]></description>
     <change-notes><![CDATA[
+        <p><b>0.3.0</b></p>
+        <ul>
+          <li>Built on the Zonks 0.3.0 engine: subgraphs are only as large as their nodes need and edges run straight through nested subgraphs, diagrams embed only the characters they draw of each font, Hebrew and Coptic text draws, and <code>containerColors: true</code> in a diagram’s configuration colours subgraphs and other containers with the zonks themes.</li>
+        </ul>
         <p><b>0.2.6</b></p>
         <ul>
           <li>Built on the Zonks 0.2.6 engine: wrapped labels break and centre as in the browser, Gantt date formats follow Mermaid exactly, C4, ER, use-case and block syntax that used to fail now renders, and deeply nested block diagrams render in milliseconds.</li>

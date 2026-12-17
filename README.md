@@ -30,7 +30,7 @@ Export renders the current editor text, including unsaved edits, with the active
 
 If upgrading from the old local plugin (`dev.zonks.intellij`), uninstall it, restart the IDE, and install **zonks Mermaid** by **derZonk** (`dev.zonks.preview`). Keep your IDE configuration directory. The plugin reads your existing appearance and render preferences from `zonks.xml`.
 
-For development, run `./gradlew runIde` and open the files in `examples/`. Gradle rebuilds the WASM package when the sibling sources change. The plugin ZIP includes the generated module, JS bindings, Liberation and Noto fonts, and notices.
+For development, run `./gradlew runIde` and open the files in `examples/`. Gradle rebuilds the WASM package when the sibling sources change. The plugin ZIP includes the generated module, JS bindings, Noto fonts, and notices.
 
 ## Rendering
 
