@@ -24,6 +24,10 @@
         <a href="https://github.com/LinkeTh/zonks">Zonks engine</a></p>
     ]]></description>
     <change-notes><![CDATA[
+        <p><b>0.3.1</b></p>
+        <ul>
+          <li>Built on the Zonks 0.3.1 engine: the new terminal-style Phosphor theme, Arabic text draws joined, characters with combining marks or variation selectors no longer fail the render, and more math renders (<code>\colorbox</code>, <code>\raisebox</code>, <code>\phantom</code>, <code>\llap</code>/<code>\rlap</code>, <code>\begin{CD}</code>, labels of <code>\xrightarrow</code> and the other extensible arrows).</li>
+        </ul>
         <p><b>0.3.0</b></p>
         <ul>
           <li>Built on the Zonks 0.3.0 engine: subgraphs are only as large as their nodes need and edges run straight through nested subgraphs, diagrams embed only the characters they draw of each font, Hebrew and Coptic text draws, and <code>containerColors: true</code> in a diagram’s configuration colours subgraphs and other containers with the zonks themes.</li>

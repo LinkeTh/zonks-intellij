@@ -4,6 +4,15 @@ All notable changes to zonks Mermaid are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.3.1 - 2026-12-20
+
+### Changed
+
+- Built on the [Zonks](https://github.com/LinkeTh/zonks) 0.3.1 engine: the new terminal-style Phosphor theme, Arabic
+  text draws joined, characters with combining marks or variation selectors no longer fail the render, and more
+  math renders (`\colorbox`, `\raisebox`, `\phantom`, `\llap`/`\rlap`, `\begin{CD}`, labels of `\xrightarrow` and the
+  other extensible arrows).
+
 ## 0.3.0 - 2026-12-17
 
 ### Changed
