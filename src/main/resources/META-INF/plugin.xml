@@ -3,7 +3,7 @@
     <name>zonks Mermaid</name>
     <vendor email="derzonk@outlook.com" url="https://derzonk.de/">derZonk</vendor>
     <description><![CDATA[
-        <p>Preview Mermaid diagrams offline in Markdown documents and standalone diagram files.
+        <p>Preview Mermaid diagrams (Mermaid 13 syntax) offline in Markdown documents and standalone diagram files.
         Open a Markdown file and select the <strong>Zonks</strong> tab to edit the source
         beside a live preview of the entire document. Diagrams in <code>mermaid</code> and
         <code>zonks</code> code fences render inline alongside headings, lists, and tables.
@@ -24,6 +24,16 @@
         <a href="https://github.com/LinkeTh/zonks">Zonks engine</a></p>
     ]]></description>
     <change-notes><![CDATA[
+        <p><b>0.4.0</b></p>
+        <ul>
+          <li>Built on the Zonks 0.4.0 engine, which follows Mermaid 13 instead of 12.4.</li>
+          <li>Added: <code>json</code> and <code>yaml</code> diagrams, Mermaid 13’s C4 language <code>c4-beta</code>, and whole diagrams embedded in flowcharts and state diagrams.</li>
+          <li>Added: diagram headers without <code>-beta</code> (<code>usecase</code>, <code>swimlane</code>, <code>treeView</code>, <code>architecture</code>, <code>radar</code>, <code>venn</code>, <code>wardley</code>, <code>cynefin</code>, <code>railroad</code>).</li>
+          <li>Added: math and Font Awesome icons in the labels of many more diagram types, and mindmap icons.</li>
+          <li>Changed: plain labels show Markdown and unsupported HTML tags as written; use a Markdown string for Markdown. <code>themeCSS</code> and <code>&lt;img&gt;</code> labels are no longer drawn.</li>
+          <li>Changed: more ZenUML syntax renders, and many inputs that failed now render with a fallback.</li>
+          <li>Changed: the preview of a diagram file loads no images from the internet.</li>
+        </ul>
         <p><b>0.3.1</b></p>
         <ul>
           <li>Built on the Zonks 0.3.1 engine: the new terminal-style Phosphor theme, Arabic text draws joined, characters with combining marks or variation selectors no longer fail the render, and more math renders (<code>\colorbox</code>, <code>\raisebox</code>, <code>\phantom</code>, <code>\llap</code>/<code>\rlap</code>, <code>\begin{CD}</code>, labels of <code>\xrightarrow</code> and the other extensible arrows).</li>

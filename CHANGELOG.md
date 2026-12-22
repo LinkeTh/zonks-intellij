@@ -4,6 +4,28 @@ All notable changes to zonks Mermaid are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.4.0 - 2026-12-22
+
+### Added
+
+- Mermaid 13 diagrams: `json` and `yaml` draw data as boxes of key/value rows, `c4-beta` is Mermaid 13's own C4
+  language, and `mermaid id["Title"] { … }` embeds a whole diagram in a flowchart or state diagram.
+- Diagram headers work without `-beta`: `usecase`, `swimlane`, `treeView`, `architecture`, `radar`, `venn`, `wardley`,
+  `cynefin` and `railroad`. The `-beta` forms keep working.
+- Math and Font Awesome icons draw in the labels of many more diagram types, and mindmaps draw their `::icon(…)`.
+- A diagram can name the themes `classic` and `classic-dark`, Mermaid 13's names for `default` and `dark`.
+
+### Changed
+
+- Built on the [Zonks](https://github.com/LinkeTh/zonks) 0.4.0 engine, which follows Mermaid 13 instead of 12.4.
+- Labels follow Mermaid 13: a plain label shows `*x*`, `__x__` and tags other than `<b>`, `<i>`, `<u>`, `<s>`, `<sub>`,
+  `<sup>`, `<br>` and links as written; write a Markdown string (`` "`…`" ``) for Markdown. `themeCSS` and `<img>`
+  labels are no longer drawn.
+- ZenUML reads much more syntax (groups, stereotypes, emoji shortcodes, comments), and many inputs that failed now
+  render with a fallback.
+- With the lifted limits turned off, Mermaid's edge limit is now 5,000 instead of 500.
+- The preview of a diagram file loads no images from the internet; the image node's label is still drawn.
+
 ## 0.3.1 - 2026-12-20
 
 ### Changed
