@@ -34,7 +34,7 @@ For development, run `./gradlew runIde` and open the files in `examples/`. Gradl
 
 ## Rendering
 
-Both previews share one off-screen JCEF browser. A private loopback origin serves static assets from the plugin JAR. Source reaches the Web Worker through the JCEF bridge, and the worker returns SVG with embedded fonts or a structured Zonks error. The Markdown preview loads project-relative images locally (up to 8 MiB each). Remote `https` images load from their server; `http` images appear as alt text. Images that a diagram takes from a server (such as flowchart image nodes) are not loaded in previews or exports. Previewing a diagram requires no external service. PNG export writes the image to the destination you choose.
+Both previews share one off-screen JCEF browser. A private loopback origin serves static assets from the plugin JAR. Source reaches the Web Worker through the JCEF bridge, and the worker returns SVG with embedded fonts or a structured Zonks error. The Markdown preview loads project-relative images locally (up to 8 MiB each). Remote `https` images load from their server; `http` images appear as alt text. The preview of a diagram file loads the `https` images a diagram names (flowchart image nodes) from their server; diagrams in the Markdown preview and PNG exports leave them out. Rendering a diagram requires no external service. PNG export writes the image to the destination you choose.
 
 PNG export uses a separate off-screen browser to draw the self-contained SVG to a canvas. A render timeout or worker crash discards the engine session so the next request gets a fresh worker.
 

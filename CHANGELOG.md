@@ -24,7 +24,8 @@ All notable changes to zonks Mermaid are documented here. The format follows
 - ZenUML reads much more syntax (groups, stereotypes, emoji shortcodes, comments), and many inputs that failed now
   render with a fallback.
 - With the lifted limits turned off, Mermaid's edge limit is now 5,000 instead of 500.
-- The preview of a diagram file loads no images from the internet; the image node's label is still drawn.
+- The preview of a diagram file shows the `https` images a diagram names (flowchart image nodes), loaded from their
+  server; `http` images, diagrams in the Markdown preview and PNG exports show only the node's label.
 
 ## 0.3.1 - 2026-12-20
 

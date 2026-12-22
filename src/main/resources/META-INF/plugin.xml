@@ -32,7 +32,7 @@
           <li>Added: math and Font Awesome icons in the labels of many more diagram types, and mindmap icons.</li>
           <li>Changed: plain labels show Markdown and unsupported HTML tags as written; use a Markdown string for Markdown. <code>themeCSS</code> and <code>&lt;img&gt;</code> labels are no longer drawn.</li>
           <li>Changed: more ZenUML syntax renders, and many inputs that failed now render with a fallback.</li>
-          <li>Changed: the preview of a diagram file loads no images from the internet.</li>
+          <li>Changed: the preview of a diagram file shows the <code>https</code> images a diagram names (flowchart image nodes), loaded from their server.</li>
         </ul>
         <p><b>0.3.1</b></p>
         <ul>

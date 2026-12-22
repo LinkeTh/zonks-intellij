@@ -133,13 +133,16 @@ async function run() {
   const middle = canvas.getContext('2d').getImageData(image.width >> 1, image.height >> 1, 1, 1).data.join(',');
   check(middle === '255,0,0,255', `Node fill exported as ${middle}`);
 
-  // An image node must not make the preview contact a server.
-  const blocked = new Promise(resolve => preview.document.addEventListener('securitypolicyviolation', event => resolve(event.blockedURI), { once: true }));
-  const remote = await render(`flowchart LR\n  A@{ img: "${location.origin}/remote.png", label: "Remote" }`);
-  check(remote.svg?.includes('/remote.png'), remote.message ?? 'the image node lost its source');
-  preview.show(remote.svg, null);
-  const timeout = new Promise(resolve => setTimeout(resolve, 3000, null));
-  check(await Promise.race([blocked, timeout]), 'the standalone preview requested a remote image');
+  // An image node loads its picture over https only.
+  const refused = async address => {
+    const violation = new Promise(resolve => preview.document.addEventListener('securitypolicyviolation', () => resolve(true), { once: true }));
+    const { svg, message } = await render(`flowchart LR\n  A@{ img: "${address}", label: "Remote" }`);
+    check(svg?.includes(address), message ?? 'the image node lost its source');
+    preview.show(svg, null);
+    return Promise.race([violation, new Promise(resolve => setTimeout(resolve, 2000, false))]);
+  };
+  check(!await refused('https://127.0.0.1:1/remote.png'), 'the standalone preview refused an https image');
+  check(await refused(`${location.origin}/remote.png`), 'the standalone preview requested an http image');
 
   const failure = await render('flowchart LR\n  A[Start --> B');
   check(failure.type === 'failed' && failure.location?.line === 2, 'a syntax error lost its location');
