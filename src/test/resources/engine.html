@@ -1,0 +1,150 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Bundled engine check</title>
+<!-- Serve the repository root after a build: the worker, the engine and the preview pages come from the built resources. -->
+<base href="/build/resources/main/engine/">
+<script src="host.js"></script>
+<script src="../capture.js"></script>
+<body><pre id="report">Running…</pre>
+<iframe id="preview" src="../preview.html" width="800" height="500"></iframe>
+<iframe id="markdown" src="../markdown.html" width="800" height="500"></iframe>
+<script>
+// Every header the engine dispatches on (zonks `engine/dispatch.rs`, `config/preprocess.rs`), with a body that draws text.
+const bodies = [
+  ['graph LR|flowchart LR|flowchart-elk LR|swimlane|swimlane-beta', 'A[Start] --> B[End]'],
+  ['agentflow TB|agentflow-beta TB', 'a["Triage"]\na -- bug --> b["Fix"]'],
+  ['mindmap', '  root((Root))\n    ::icon(fa fa-book)\n    Leaf'],
+  ['architecture|architecture-beta', 'service db(database)[Database]\nservice api(server)[Server]\ndb:R --> L:api'],
+  ['C4Context|C4Container|C4Component|C4Dynamic|C4Deployment', 'Person(a, "User")\nPerson(b, "Admin")\nRel(a, b, "asks")'],
+  ['c4-beta', 'person p "Payer"\nsoftwareSystem s "Shop" {\n  container api "API" "Serves." "Kotlin"\n}\np --> api : "Buys"'],
+  ['kanban', '  todo[Todo]\n    a[Task]'],
+  ['classDiagram|classDiagram-v2', 'Animal <|-- Duck'],
+  ['erDiagram', 'CUSTOMER ||--o{ ORDER : places'],
+  ['gantt', 'dateFormat YYYY-MM-DD\nsection S\nTask :a, 2026-01-01, 3d'],
+  ['info', ''],
+  ['pie', '"Cats" : 3\n"Dogs" : 2'],
+  ['requirementDiagram', 'requirement r {\n id: 1\n text: works\n risk: high\n verifymethod: test\n}'],
+  ['sequenceDiagram', 'Alice->>Bob: Hello'],
+  ['timeline', 'title History\n2026 : Release'],
+  ['gitGraph', 'commit id: "one"\nbranch dev\ncommit id: "two"'],
+  ['stateDiagram|stateDiagram-v2', '[*] --> Idle\nIdle --> [*]'],
+  ['journey', 'section Day\nWork: 3: Me'],
+  ['quadrantChart', 'x-axis Low --> High\nPoint: [0.3, 0.6]'],
+  ['sankey|sankey-beta', 'A,B,10'],
+  ['packet|packet-beta', '0-7: "Type"\n8-15: "Code"'],
+  ['xychart|xychart-beta', 'x-axis [jan, feb]\nbar [3, 5]'],
+  ['block|block-beta', 'columns 2\nA B'],
+  ['eventmodeling', 'tf 01 ui Cart\ntf 02 cmd AddItem'],
+  ['treeView|treeView-beta', ' src/\n   main.rs'],
+  ['radar|radar-beta', 'axis A, B, C\ncurve one{1, 2, 3}'],
+  ['ishikawa|ishikawa-beta', '  Late\n    People\n      Training'],
+  ['treemap|treemap-beta', '"Budget"\n  "Rent": 14\n  "Food": 6'],
+  ['railroad|railroad-beta', 'digit = terminal("0") ;'],
+  ['railroad-ebnf|railroad-ebnf-beta', 'digit = "0" | "1" ;'],
+  ['railroad-abnf|railroad-abnf-beta', 'digit = "0" / "1" ;'],
+  ['railroad-peg|railroad-peg-beta', 'digit <- "0" / "1" ;'],
+  ['venn|venn-beta', 'set Design\nset Code\nunion Design, Code'],
+  ['wardley|wardley-beta', 'title Tea\ncomponent Cup [0.8, 0.7]\ncomponent Kettle [0.4, 0.4]\nCup -> Kettle'],
+  ['cynefin|cynefin:|cynefin-beta', 'title Approach\ncomplex\n  "Research"'],
+  ['usecase|usecase-beta', 'actor User\nUser --> Login'],
+  ['json|json-beta', '{"name": "zonks", "tags": ["a", "b"], "nested": {"k": 1}}'],
+  ['yaml|yaml-beta', 'name: zonks\ntags:\n  - a\n  - b'],
+  ['zenuml', 'Client.checkout() { Cart.validate() }'],
+].flatMap(([headers, body]) => headers.split('|').map(header => [header, `${header}\n${body}`]));
+const cases = [
+  ...bodies,
+  ['embedded diagram', 'flowchart LR\n  Start --> login\n  mermaid login["Login flow"] {\n    sequenceDiagram\n      User->>Server: credentials\n  }'],
+  ['formula', 'flowchart LR\n  A["$$x^2$$"] --> B'],
+  ['animated edge', 'flowchart LR\n  A e1@--> B\n  e1@{ animate: true }'],
+];
+
+const check = (ok, message) => { if (!ok) throw Error(message); };
+const loaded = id => new Promise(resolve => {
+  const frame = document.getElementById(id);
+  if (frame.contentDocument?.readyState === 'complete' && frame.contentWindow.location.href !== 'about:blank') resolve(frame.contentWindow);
+  else frame.addEventListener('load', () => resolve(frame.contentWindow), { once: true });
+});
+
+let nextId = 0, settle;
+const ready = new Promise((resolve, reject) => startRenderer(reply => {
+  const data = JSON.parse(reply);
+  if (data.type === 'ready') resolve(data);
+  else if (data.type === 'crash') { reject(Error(data.message)); settle?.(data); }
+  else settle(data);
+}));
+const render = (source, options = {}) => new Promise(resolve => {
+  settle = resolve;
+  renderDiagram(++nextId, source, { theme: 'zonks', look: 'default', liftLimits: true, ...options });
+});
+
+/** The picture's size and how many of its pixels are not the surface. */
+async function drawn(svg) {
+  const image = new Image();
+  image.src = 'data:image/png;base64,' + await capturePng(svg, '#123456');
+  await image.decode();
+  const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(image, 0, 0);
+  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const colors = new Set();
+  for (let i = 0; i < data.length; i += 4) colors.add(data[i] << 16 | data[i + 1] << 8 | data[i + 2]);
+  return { width: image.width, height: image.height, colors: colors.size };
+}
+
+async function run() {
+  const { themes, looks } = await ready;
+  check(themes.includes('zonks') && themes.includes('zonks-dark') && looks[0] === 'default', `Unexpected themes or looks: ${themes} / ${looks}`);
+  const preview = await loaded('preview'), markdown = await loaded('markdown');
+  for (const theme of ['zonks', 'zonks-dark']) for (const [name, source] of cases) {
+    const { type, svg, message } = await render(source, { theme });
+    check(type === 'svg', `${name}: ${message}`);
+    try {
+      // The SVG carries its paint as attributes; a stylesheet holds only embedded fonts and animations.
+      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      check(!doc.querySelector('parsererror, marker'), 'invalid XML or a <marker>');
+      for (const style of doc.querySelectorAll('style'))
+        check(!style.textContent.replace(/@font-face\s*{[^}]*}/g, '').replace(/@keyframes[^{]*{(?:[^{}]*{[^}]*})*[^}]*}/g, '').trim(), 'a stylesheet rule');
+
+      const picture = await drawn(svg);
+      check(picture.colors > 3, `PNG export drew ${picture.colors} colours`);
+
+      preview.show(svg, null);
+      const root = preview.document.querySelector('#content svg');
+      const box = root.getBoundingClientRect();
+      check(box.width > 0 && box.height > 0, 'no size in the standalone preview');
+
+      markdown.showDocument('<figure data-zonks="k"></figure>', {}, true);
+      markdown.showDiagram('k', svg, null);
+      const image = markdown.document.querySelector('figure img');
+      await image.decode();
+      check(image.width > 0 && image.height > 0, 'no size in the Markdown preview');
+    } catch (error) {
+      throw Error(`${name} (${theme}): ${error.message}`);
+    }
+  }
+
+  // A node's own colour reaches the exported picture without a stylesheet.
+  const plain = await render('flowchart LR\n  A[ ]\n  style A fill:#ff0000,stroke:#ff0000');
+  const image = new Image();
+  image.src = 'data:image/png;base64,' + await capturePng(plain.svg, '#123456');
+  await image.decode();
+  const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+  canvas.getContext('2d').drawImage(image, 0, 0);
+  const middle = canvas.getContext('2d').getImageData(image.width >> 1, image.height >> 1, 1, 1).data.join(',');
+  check(middle === '255,0,0,255', `Node fill exported as ${middle}`);
+
+  // An image node must not make the preview contact a server.
+  const blocked = new Promise(resolve => preview.document.addEventListener('securitypolicyviolation', event => resolve(event.blockedURI), { once: true }));
+  const remote = await render(`flowchart LR\n  A@{ img: "${location.origin}/remote.png", label: "Remote" }`);
+  check(remote.svg?.includes('/remote.png'), remote.message ?? 'the image node lost its source');
+  preview.show(remote.svg, null);
+  const timeout = new Promise(resolve => setTimeout(resolve, 3000, null));
+  check(await Promise.race([blocked, timeout]), 'the standalone preview requested a remote image');
+
+  const failure = await render('flowchart LR\n  A[Start --> B');
+  check(failure.type === 'failed' && failure.location?.line === 2, 'a syntax error lost its location');
+  return `PASS: ${cases.length} diagrams in 2 themes`;
+}
+run().then(text => { report.textContent = text; }, error => { report.textContent = 'FAIL: ' + error.message; });
+const report = document.getElementById('report');
+</script>
