@@ -27,7 +27,10 @@ dependencies {
     }
 }
 
-tasks.test { useJUnitPlatform() }
+tasks.test {
+    useJUnitPlatform()
+    systemProperty("zonks.plugin.version", version.toString())
+}
 
 kotlin {
     jvmToolchain(25)
@@ -53,7 +56,8 @@ intellijPlatform {
     }
 }
 
-val zonks = layout.projectDirectory.dir("../zonks")
+// The engine checkout to bundle; -PzonksPath=... picks another one, such as a detached worktree of a release commit.
+val zonks = layout.projectDirectory.dir(providers.gradleProperty("zonksPath").getOrElse("../zonks"))
 val wasmPackage = zonks.dir("target/wasm-pkg")
 val buildZonksWasm = tasks.register<Exec>("buildZonksWasm") {
     workingDir(zonks)
@@ -75,7 +79,7 @@ tasks.processResources {
     from(zonks.dir("crates")) {
         include(
             "zonks/assets/**/*LICENSE*",
-            "zonks/src/**/MERMAID-LICENSE",
+            "zonks/src/**/*LICENSE",
             "zonks-katex/*LICENSE",
             "zonks-svg/src/bezier/KURBO-LICENSE",
         )
